@@ -1,0 +1,278 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.13694,
+     37.94269
+    ]
+   },
+   "properties": {
+    "id": "AOI 1",
+    "n": 1,
+    "name": "Briones ridge headwaters",
+    "fema": "Zone X (low risk)",
+    "channel": "?",
+    "owner": "Public (East Bay Regional Parks)",
+    "about": "Steep grassy ridges where the creek begins as seasonal swales. Clay soils shed rain fast, so look for trail erosion.",
+    "access": "About a 25 min walk from the Briones Rd Staging Area.",
+    "public": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.13503,
+     37.954
+    ]
+   },
+   "properties": {
+    "id": "AOI 2",
+    "n": 2,
+    "name": "Briones saddle",
+    "fema": "Zone X (low risk)",
+    "channel": "N1 (nearest)",
+    "owner": "Public (East Bay Regional Parks)",
+    "about": "A gentle saddle on the upper divide. Grassland and parkland, no mapped wetlands.",
+    "access": "Right at the Briones Rd Staging Area trailhead.",
+    "public": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.13844,
+     37.97894
+    ]
+   },
+   "properties": {
+    "id": "AOI 3",
+    "n": 3,
+    "name": "Chelsea Dr tributary",
+    "fema": "Zone X, shaded X nearby",
+    "channel": "N4 / N1 nearby",
+    "owner": "Private (5168 Chelsea Dr)",
+    "about": "Valley edge with tree canopy and a creekside buffer, about 70 m from the John Muir National Historic Site.",
+    "access": "Private land: ask the owner before entering.",
+    "public": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.12425,
+     37.97756
+    ]
+   },
+   "properties": {
+    "id": "AOI 4",
+    "n": 4,
+    "name": "John Muir gravesite",
+    "fema": "Zone A / X boundary",
+    "channel": "N4",
+    "owner": "National Park Service",
+    "about": "Valley floor with pasture, an old orchard and creekside woods along the Strentzel tributary.",
+    "access": "Coordinate access with the National Park Service.",
+    "public": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.16908,
+     37.96969
+    ]
+   },
+   "properties": {
+    "id": "AOI 5",
+    "n": 5,
+    "name": "5175 Alhambra Valley Rd",
+    "fema": "Zone AE (100-year)",
+    "channel": "N3",
+    "owner": "Private, <100 ft from the road",
+    "about": "Flat floodplain right along the main creek. High banks that can erode.",
+    "access": "Private land: try viewing from Alhambra Valley Rd.",
+    "public": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.1615,
+     37.97206
+    ]
+   },
+   "properties": {
+    "id": "AOI 6",
+    "n": 6,
+    "name": "5610 Alhambra Valley Rd",
+    "fema": "Zone X",
+    "channel": "N1, N2",
+    "owner": "Private",
+    "about": "Gentle fan of pasture draining to upper tributaries. Clay soils that swell when wet.",
+    "access": "Private land: ask the owner before entering.",
+    "public": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.17819,
+     38.01153
+    ]
+   },
+   "properties": {
+    "id": "AOI 7",
+    "n": 7,
+    "name": "Lower valley farmland",
+    "fema": "Zone AE / A",
+    "channel": "N1, N3",
+    "owner": "Private farmland (APN 362-070-014)",
+    "about": "Broad valley floor where tributaries meet the main creek, with crop fields and drainage ditches.",
+    "access": "Private land: ask the owner before entering.",
+    "public": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.15444,
+     37.98828
+    ]
+   },
+   "properties": {
+    "id": "AOI 8",
+    "n": 8,
+    "name": "Sky Ranch (John Muir Land Trust)",
+    "fema": "Zone X",
+    "channel": "N2, N4 (nearest)",
+    "owner": "John Muir Land Trust",
+    "about": "Steep oak and grass hills in a landslide-prone area, with gullies in the ravines.",
+    "access": "About a 1-mile hike from the nearest parking.",
+    "public": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.14028,
+     37.96719
+    ]
+   },
+   "properties": {
+    "id": "AOI 9",
+    "n": 9,
+    "name": "Vaca Creek Trail",
+    "fema": "Zone AE (100-year)",
+    "channel": "N2",
+    "owner": "Public trail",
+    "about": "A narrow creek cutting down into its bed, with a green corridor of creekside trees.",
+    "access": "Easy access from the Vaca Creek Trail.",
+    "public": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.14028,
+     37.9655
+    ]
+   },
+   "properties": {
+    "id": "AOI 10",
+    "n": 10,
+    "name": "Arroyo del Hambre at Vaca Creek Way",
+    "fema": "Zone AE (100-year)",
+    "channel": "N2",
+    "owner": "Public street",
+    "about": "Low, gentle valley bottom where Arroyo del Hambre runs through a neighbourhood.",
+    "access": "Easy to view from Vaca Creek Way.",
+    "public": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.13181,
+     37.96542
+    ]
+   },
+   "properties": {
+    "id": "AOI 11",
+    "n": 11,
+    "name": "Arroyo del Hambre at Oak Bridge Ln",
+    "fema": "Zone AE (100-year)",
+    "channel": "N4",
+    "owner": "Public street",
+    "about": "Creek channel and floodplain terrace with shady banks that may be eroding.",
+    "access": "View from Oak Bridge Ln.",
+    "public": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.12656,
+     37.97819
+    ]
+   },
+   "properties": {
+    "id": "AOI 12",
+    "n": 12,
+    "name": "Strentzel Meadow",
+    "fema": "Zone AE (flood storage)",
+    "channel": "N4 (nearest)",
+    "owner": "Flood control facility",
+    "about": "A meadow and detention basin that holds floodwater: nature-based and built flood control working together.",
+    "access": "Easy access.",
+    "public": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.13983,
+     38.01839
+    ]
+   },
+   "properties": {
+    "id": "AOI 13",
+    "n": 13,
+    "name": "Downtown at the Amtrak lot",
+    "fema": "Zone AE (100-year)",
+    "channel": "A3 (nearest)",
+    "owner": "City of Martinez",
+    "about": "Tidal reach near Carquinez Strait. Mud and sand settle here; the City plans to remove it.",
+    "access": "Very easy access from the Amtrak parking lot.",
+    "public": true
+   }
+  }
+ ]
+}

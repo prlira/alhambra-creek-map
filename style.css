@@ -1,0 +1,107 @@
+/* Colours come from the TEX "Healthy Watershed, Healthy Martinez" deck:
+   the meadow yellow-green background, near-black headings and the
+   green / orange / red field key. Defined once here and reused. */
+:root {
+  --meadow: #dedd7f;   /* TEX slide background */
+  --cream:  #fbfbea;   /* lighter tint of the meadow so long text stays readable */
+  --ink:    #1d2a33;   /* TEX heading colour */
+  --muted:  #4d5a52;
+  --green:  #3e7d4f;   /* field key: lower priority */
+  --orange: #d4922a;   /* field key: worth a visit */
+  --red:    #b94a42;   /* field key: highest priority */
+  --water:  #1f6fb2;   /* creeks: semantic water blue */
+  --flood:  #4f9bd9;
+  --panel-w: 340px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  display: flex;
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+}
+
+/* ---------- Panel ---------- */
+#panel {
+  width: var(--panel-w);
+  flex: none;
+  overflow-y: auto;
+  background: var(--cream);
+  border-right: 1px solid #d2d19a;
+  z-index: 2;
+}
+#panel header { background: var(--meadow); padding: 20px 20px 14px; }
+.kicker { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1, h2 { font-family: Archivo, system-ui, sans-serif; font-stretch: 70%; font-weight: 800; }
+h1 { margin: 4px 0 8px; font-size: 30px; line-height: 1.02; }
+h2 { margin: 0 0 8px; font-size: 19px; }
+header p { margin: 0 0 10px; }
+.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 14px; }
+.facts b { font-size: 16px; }
+
+section { padding: 16px 20px; border-bottom: 1px solid #e6e5c4; }
+small, .small { color: var(--muted); font-size: 12.5px; }
+.small { margin: 8px 0 0; }
+.safe { font-weight: 600; color: var(--ink); }
+footer { padding: 14px 20px 24px; font-size: 12px; color: var(--muted); }
+
+/* Layer toggles: the swatch shows the layer's look, so the toggle doubles as the legend. */
+.toggle { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 5px 0; cursor: pointer; }
+.toggle small { flex-basis: 100%; padding-left: 50px; margin-top: -4px; }
+.sw { width: 22px; height: 14px; border-radius: 3px; flex: none; }
+.sw-stop     { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(90deg, var(--ink) 50%, #fff 50%); border: 2px solid var(--ink); margin: 0 4px; }
+.sw-creek    { height: 4px; background: var(--water); }
+.sw-flood    { background: linear-gradient(90deg, rgba(31,111,178,.55) 50%, rgba(79,155,217,.3) 50%); }
+.sw-priority { background: linear-gradient(90deg, var(--red) 33%, var(--orange) 33% 66%, var(--green) 66%); opacity: .8; }
+
+/* Stop list: big tap targets, number badge matches the marker on the map. */
+#stop-list { list-style: none; margin: 0; padding: 0; }
+#stop-list button {
+  display: flex; gap: 10px; align-items: center; width: 100%;
+  padding: 7px 6px; border: 0; border-radius: 6px; background: none;
+  font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+#stop-list button:hover, #stop-list button:focus-visible { background: #efeec4; outline: none; }
+#stop-list .where { display: block; font-size: 12.5px; color: var(--muted); }
+
+/* ---------- Markers (HTML elements, drawn above the WebGL canvas) ---------- */
+.marker, #stop-list .num {
+  display: grid; place-items: center; flex: none;
+  width: 26px; height: 26px; border-radius: 50%;
+  font: 700 12px/1 system-ui, sans-serif; color: #fff;
+  background: var(--ink);           /* dark ink: the strongest contrast on the map, so stops read first */
+  border: 2px solid #fff;           /* white ring separates the marker from any layer below */
+}
+.marker { box-shadow: 0 1px 4px rgba(0,0,0,.35); cursor: pointer; transition: transform .15s; }
+.marker:hover, .marker.active { transform: scale(1.25); box-shadow: 0 0 0 4px var(--meadow); } /* brand-yellow halo: "you are here", without borrowing a data colour */
+.marker.private, #stop-list .num.private { background: #fff; color: var(--ink); border-color: var(--ink); }
+/* Filled = public access, hollow = private land, ask first. Shape not hue: every hue on
+   this map already means something (blue water, green/orange/red priority). */
+body.hide-stops .marker { display: none; }
+
+.key p { margin: 4px 0; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.dot.red { background: var(--red); } .dot.orange { background: var(--orange); } .dot.green { background: var(--green); }
+
+/* ---------- Map + popups ---------- */
+#map { flex: 1; }
+.maplibregl-popup-content { padding: 12px 14px; border-radius: 8px; font: 14px/1.4 system-ui, sans-serif; color: var(--ink); max-width: 270px; }
+.maplibregl-popup-content h3 { margin: 0 0 4px; font: 800 18px/1.1 Archivo, system-ui, sans-serif; font-stretch: 75%; }
+.maplibregl-popup-content p { margin: 4px 0; }
+.maplibregl-popup-content dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; margin: 6px 0; font-size: 12.5px; }
+.maplibregl-popup-content dt { color: var(--muted); }
+.maplibregl-popup-content dd { margin: 0; }
+
+#panel-toggle { display: none; }
+
+/* ---------- Small screens: panel becomes a bottom sheet ---------- */
+@media (max-width: 720px) {
+  body { flex-direction: column-reverse; }
+  #panel { width: 100%; height: 45vh; border-right: 0; border-top: 1px solid #d2d19a; }
+  body.panel-closed #panel { display: none; }
+  #panel-toggle {
+    display: block; position: absolute; top: 10px; left: 10px; z-index: 3;
+    padding: 6px 12px; border: 0; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 600;
+  }
+}

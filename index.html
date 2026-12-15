@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Healthy Watershed, Healthy Martinez · Alhambra Creek map</title>
+  <meta name="description" content="A friendly map of the Alhambra Creek watershed: flood zones, priority areas and places to visit.">
+  <!-- MapLibre GL JS: open-source WebGL map SDK, loaded from a CDN so there is no build step. -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.css">
+  <!-- Archivo, condensed and heavy, echoes the headline type of the TEX deck. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Side panel: everything a visitor needs, in reading order (what, layers, places, how to read). -->
+  <aside id="panel" aria-label="Map guide">
+    <header>
+      <p class="kicker">Alhambra Creek watershed</p>
+      <h1>Healthy Watershed, Healthy Martinez</h1>
+      <p>From the Briones hills to downtown Martinez, every drop of rain here ends up in Alhambra Creek. Explore where it floods, where to look first, and places you can visit.</p>
+      <ul class="facts">
+        <li><b>42.8 km²</b> drain to the creek</li>
+        <li><b>215 ha</b> in the 100-year flood zone</li>
+        <li><b>12.5%</b> is roofs and pavement</li>
+      </ul>
+    </header>
+
+    <section>
+      <h2>Map layers</h2>
+      <!-- data-layers lists the MapLibre layer ids each checkbox controls. -->
+      <label class="toggle"><input type="checkbox" data-layers="stops" checked>
+        <span class="sw sw-stop"></span>Places to visit <small>filled: open to the public, hollow: ask first</small></label>
+      <label class="toggle"><input type="checkbox" data-layers="creek-casing,creek-line" checked>
+        <span class="sw sw-creek"></span>Creeks</label>
+      <label class="toggle"><input type="checkbox" data-layers="flood-fill,flood-edge" data-excludes="priority" checked>
+        <span class="sw sw-flood"></span>Flood zones <small>dark 1% a year, light 0.2%</small></label>
+      <label class="toggle"><input type="checkbox" data-layers="priority" data-excludes="flood-fill,flood-edge">
+        <span class="sw sw-priority"></span>Where to look first <small>red, orange, green · replaces flood zones</small></label>
+    </section>
+
+    <section>
+      <h2>Places to visit</h2>
+      <ol id="stop-list"></ol>
+    </section>
+
+    <section class="key">
+      <h2>How to read the colours</h2>
+      <p><span class="dot red"></span><b>Red</b> highest priority: plan a visit and photos.</p>
+      <p><span class="dot orange"></span><b>Orange</b> worth a visit.</p>
+      <p><span class="dot green"></span><b>Green</b> lower priority right now: note it if passing.</p>
+      <p class="small">Priority mixes six things (25% FEMA flood zone, 15% each wetness, stream power, flat reaches, missing creek-side trees, landslide terrain). Red is the top 10% of the watershed.</p>
+      <p class="small safe">Stay out of the creek in high flow, go in pairs, and ask before entering private land.</p>
+    </section>
+
+    <footer>A Thriving Earth Exchange community project. Data: FEMA, California Geological Survey, USGS, project analysis.</footer>
+  </aside>
+
+  <button id="panel-toggle" aria-controls="panel" aria-expanded="true">Guide</button>
+  <main id="map" aria-label="Map of the Alhambra Creek watershed"></main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
