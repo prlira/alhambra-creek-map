@@ -32,7 +32,7 @@ h1, h2 { font-family: Archivo, system-ui, sans-serif; font-stretch: 70%; font-we
 .kicker { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 h1 { margin: 0; font-size: 38px; line-height: 1; }
 .about p { margin: 0; font-size: 14px; max-width: 62ch; }
-.about .subtitle { margin-bottom: 4px; font-size: 15px; font-style: italic; color: #2f3c35; border-left: 3px solid var(--green); padding-left: 8px; }
+.about .subtitle { margin-bottom: 0; font-size: 15px; font-style: italic; color: #2f3c35; border-left: 3px solid var(--green); padding-left: 8px; }
 .facts { list-style: none; margin: 0; padding: 0; display: flex; gap: 18px; }
 .facts li { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); line-height: 1.2; }
 .facts b { font: 800 26px/1 Archivo, system-ui, sans-serif; font-stretch: 75%; color: var(--ink); }
@@ -150,7 +150,7 @@ body.hide-stops .marker { display: none; }
 
 /* ---------- Right panel: "Map layers" card floating over the map ---------- */
 #layers {
-  position: absolute; top: 14px; right: 14px; z-index: 2; width: 300px; max-height: calc(100% - 120px); /* stop above the project link + attribution */ overflow-y: auto;
+  position: absolute; top: 14px; right: 14px; z-index: 2; width: 300px; max-height: calc(100% - 160px); /* leave the bottom-right corner to the link, scale bar and attribution */ overflow-y: auto;
   padding: 10px 14px; border-radius: 10px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.18); font-size: 14px;
 }
 #layers summary { cursor: pointer; font-weight: 700; font-size: 15px; }
@@ -186,6 +186,7 @@ body.hide-stops .marker { display: none; }
 
 /* Link to the project page: a MapLibre custom control, styled like the built-in ones. */
 .project-link {
+  margin: 0 10px 10px 0 !important; /* own row: clear gap above the scale bar */
   padding: 6px 12px; border-radius: 16px; background: var(--ink) !important; color: #fff !important;
   font: 600 13px/1 system-ui, sans-serif; text-decoration: none;
 }
