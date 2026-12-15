@@ -31,12 +31,15 @@ body {
   border-right: 1px solid #d2d19a;
   z-index: 2;
 }
-#panel header { background: var(--meadow); padding: 20px 20px 14px; }
+#panel header { background: var(--meadow); padding: 18px 20px 14px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand img { border-radius: 9px; }
 .kicker { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 h1, h2 { font-family: Archivo, system-ui, sans-serif; font-stretch: 70%; font-weight: 800; }
 h1 { margin: 4px 0 8px; font-size: 30px; line-height: 1.02; }
 h2 { margin: 0 0 8px; font-size: 19px; }
 header p { margin: 0 0 10px; }
+header .subtitle { font-size: 14px; font-style: italic; line-height: 1.35; color: #2f3c35; border-left: 3px solid var(--green); padding-left: 8px; }
 .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 14px; }
 .facts b { font-size: 16px; }
 
@@ -46,14 +49,22 @@ small, .small { color: var(--muted); font-size: 12.5px; }
 .safe { font-weight: 600; color: var(--ink); }
 footer { padding: 14px 20px 24px; font-size: 12px; color: var(--muted); }
 
-/* Layer toggles: the swatch shows the layer's look, so the toggle doubles as the legend. */
-.toggle { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 5px 0; cursor: pointer; }
-.toggle small { flex-basis: 100%; padding-left: 50px; margin-top: -4px; }
+/* Layer rows: checkbox + swatch (the toggle doubles as the legend) + (i) button. */
+.row { display: flex; align-items: center; gap: 6px; }
+.row label { flex: 1; display: flex; align-items: center; gap: 8px; padding: 5px 0; cursor: pointer; }
 .sw { width: 22px; height: 14px; border-radius: 3px; flex: none; }
 .sw-stop     { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(90deg, var(--ink) 50%, #fff 50%); border: 2px solid var(--ink); margin: 0 4px; }
 .sw-creek    { height: 4px; background: var(--water); }
 .sw-flood    { background: linear-gradient(90deg, rgba(31,111,178,.55) 50%, rgba(79,155,217,.3) 50%); }
 .sw-priority { background: linear-gradient(90deg, var(--red) 33%, var(--orange) 33% 66%, var(--green) 66%); opacity: .8; }
+
+/* (i) buttons: small, quiet circles, so they are findable without shouting. */
+.info {
+  flex: none; width: 20px; height: 20px; border-radius: 50%; padding: 0; cursor: pointer;
+  border: 1.5px solid var(--muted); background: none; color: var(--muted);
+  font: italic 700 12px/1 Georgia, serif;
+}
+.info:hover, .info:focus-visible { background: var(--ink); border-color: var(--ink); color: #fff; outline: none; }
 
 /* Stop list: big tap targets, number badge matches the marker on the map. */
 #stop-list { list-style: none; margin: 0; padding: 0; }
@@ -93,6 +104,50 @@ body.hide-stops .marker { display: none; }
 .maplibregl-popup-content dt { color: var(--muted); }
 .maplibregl-popup-content dd { margin: 0; }
 
+/* ---------- Right panel: "Map layers" card floating over the map ---------- */
+#map { position: relative; }
+#layers {
+  position: absolute; top: 10px; right: 10px; z-index: 2; width: 300px; max-height: calc(100% - 60px); overflow-y: auto;
+  padding: 10px 14px; border-radius: 10px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.18); font-size: 14px;
+}
+#layers summary { cursor: pointer; font-weight: 700; font-size: 15px; }
+#layers h3 { margin: 12px 0 2px; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+#active { margin: 10px 0 4px; padding-bottom: 10px; border-bottom: 1px solid #e5e5e5; }
+.active-head { display: flex; justify-content: space-between; align-items: center; color: var(--green); }
+.ramp { height: 14px; margin: 8px 0 4px; border-radius: 2px; }
+.ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.cls { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; }
+.cls i { width: 16px; height: 12px; border-radius: 2px; }
+.opacity { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
+.opacity input { flex: 1; accent-color: var(--green); }
+/* Eye toggles: the open eye and green text mark the one layer on view. */
+.eye {
+  flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 5px 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+}
+.eye::after { content: ""; width: 18px; height: 18px; flex: none; opacity: .45;
+  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%231d2a33" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>') center/contain no-repeat; }
+.eye[aria-pressed="true"] { color: var(--green); font-weight: 600; }
+.eye[aria-pressed="true"]::after { opacity: 1;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%233e7d4f" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'); }
+#layers .row label { padding: 5px 0; }
+#layers .info { margin-left: 6px; }
+
+/* Info dialog */
+#info-dialog { max-width: 440px; border: 0; border-radius: 10px; padding: 18px 20px; color: var(--ink); box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+#info-dialog::backdrop { background: rgba(29,42,51,.35); }
+#info-dialog h3 { margin: 0 30px 8px 0; font: 800 22px/1.1 Archivo, system-ui, sans-serif; font-stretch: 75%; }
+#info-dialog p, #info-dialog li { font-size: 14px; }
+#info-dialog ul { padding-left: 18px; }
+#info-dialog .close { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 24px; cursor: pointer; color: var(--muted); }
+
+/* Link to the project page: a MapLibre custom control, styled like the built-in ones. */
+.project-link {
+  padding: 6px 12px; border-radius: 16px; background: var(--ink) !important; color: #fff !important;
+  font: 600 13px/1 system-ui, sans-serif; text-decoration: none;
+}
+.project-link:hover { background: var(--green) !important; }
+
 #panel-toggle { display: none; }
 
 /* ---------- Small screens: panel becomes a bottom sheet ---------- */
@@ -100,8 +155,9 @@ body.hide-stops .marker { display: none; }
   body { flex-direction: column-reverse; }
   #panel { width: 100%; height: 45vh; border-right: 0; border-top: 1px solid #d2d19a; }
   body.panel-closed #panel { display: none; }
+  #layers { width: auto; left: 140px; }
   #panel-toggle {
-    display: block; position: absolute; top: 10px; left: 10px; z-index: 3;
+    display: block; position: absolute; top: 10px; left: 56px; z-index: 3;
     padding: 6px 12px; border: 0; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 600;
   }
 }

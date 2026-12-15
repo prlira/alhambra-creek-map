@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Healthy Watershed, Healthy Martinez · Alhambra Creek map</title>
-  <meta name="description" content="A friendly map of the Alhambra Creek watershed: flood zones, priority areas and places to visit.">
+  <meta name="description" content="Alhambra Creek watershed map: flood hazard, priority areas, analysis layers and sites to visit.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <!-- MapLibre GL JS: open-source WebGL map SDK, loaded from a CDN so there is no build step. -->
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.css">
   <!-- Archivo, condensed and heavy, echoes the headline type of the TEX deck. -->
@@ -12,30 +13,32 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Side panel: everything a visitor needs, in reading order (what, layers, places, how to read). -->
+  <!-- Left panel: the community guide, in reading order (what, layers, places, how to read). -->
   <aside id="panel" aria-label="Map guide">
     <header>
-      <p class="kicker">Alhambra Creek watershed</p>
+      <div class="brand"><img src="icon.svg" alt="" width="40" height="40"><p class="kicker">Alhambra Creek Watershed · Martinez, CA</p></div>
       <h1>Healthy Watershed, Healthy Martinez</h1>
+      <p class="subtitle">Multi-criteria prioritization of flood hazard and geomorphic process indicators to guide nature-based solutions</p>
       <p>From the Briones hills to downtown Martinez, every drop of rain here ends up in Alhambra Creek. Explore where it floods, where to look first, and places you can visit.</p>
       <ul class="facts">
-        <li><b>42.8 km²</b> drain to the creek</li>
-        <li><b>215 ha</b> in the 100-year flood zone</li>
-        <li><b>12.5%</b> is roofs and pavement</li>
+        <li><b>42.8 km²</b> drainage area</li>
+        <li><b>215 ha</b> in the FEMA 1% annual-chance flood zone</li>
+        <li><b>12.5%</b> impervious or gravel cover</li>
       </ul>
     </header>
 
     <section>
-      <h2>Map layers</h2>
-      <!-- data-layers lists the MapLibre layer ids each checkbox controls. -->
-      <label class="toggle"><input type="checkbox" data-layers="stops" checked>
-        <span class="sw sw-stop"></span>Places to visit <small>filled: open to the public, hollow: ask first</small></label>
-      <label class="toggle"><input type="checkbox" data-layers="creek-casing,creek-line" checked>
-        <span class="sw sw-creek"></span>Creeks</label>
-      <label class="toggle"><input type="checkbox" data-layers="flood-fill,flood-edge" data-excludes="priority" checked>
-        <span class="sw sw-flood"></span>Flood zones <small>dark 1% a year, light 0.2%</small></label>
-      <label class="toggle"><input type="checkbox" data-layers="priority" data-excludes="flood-fill,flood-edge">
-        <span class="sw sw-priority"></span>Where to look first <small>red, orange, green · replaces flood zones</small></label>
+      <h2>Reference layers</h2>
+      <!-- data-field: the checkbox controls a "colour field" (only one shows at a time, see app.js). -->
+      <div class="row"><label><input type="checkbox" id="toggle-stops" checked>
+        <span class="sw sw-stop"></span>Sites of interest (AOI 1–13)</label><button class="info" data-info="stops">i</button></div>
+      <div class="row"><label><input type="checkbox" id="toggle-creeks" checked>
+        <span class="sw sw-creek"></span>Stream network (DEM-derived)</label><button class="info" data-info="creeks">i</button></div>
+      <div class="row"><label><input type="checkbox" data-field="flood" checked>
+        <span class="sw sw-flood"></span>FEMA Special Flood Hazard Area</label><button class="info" data-info="flood">i</button></div>
+      <div class="row"><label><input type="checkbox" data-field="priority">
+        <span class="sw sw-priority"></span>Composite Priority Score (classes)</label><button class="info" data-info="priority">i</button></div>
+      <p class="small">Filled markers: public access. Hollow: private land, ask first. Flood zone: dark 1%, light 0.2% annual chance.</p>
     </section>
 
     <section>
@@ -44,19 +47,38 @@
     </section>
 
     <section class="key">
-      <h2>How to read the colours</h2>
+      <h2>How to read the priority colours</h2>
       <p><span class="dot red"></span><b>Red</b> highest priority: plan a visit and photos.</p>
       <p><span class="dot orange"></span><b>Orange</b> worth a visit.</p>
       <p><span class="dot green"></span><b>Green</b> lower priority right now: note it if passing.</p>
-      <p class="small">Priority mixes six things (25% FEMA flood zone, 15% each wetness, stream power, flat reaches, missing creek-side trees, landslide terrain). Red is the top 10% of the watershed.</p>
       <p class="small safe">Stay out of the creek in high flow, go in pairs, and ask before entering private land.</p>
     </section>
 
-    <footer>A Thriving Earth Exchange community project. Data: FEMA, California Geological Survey, USGS, project analysis.</footer>
+    <footer>A Thriving Earth Exchange community project. Data: FEMA, California Geological Survey, USDA NRCS, USGS, project analysis.</footer>
   </aside>
 
   <button id="panel-toggle" aria-controls="panel" aria-expanded="true">Guide</button>
-  <main id="map" aria-label="Map of the Alhambra Creek watershed"></main>
+
+  <main id="map" aria-label="Map of the Alhambra Creek watershed">
+    <!-- Right panel: the analysis rasters and terrain. Collapsible card floating over the map. -->
+    <details id="layers" open>
+      <summary>Map layers</summary>
+      <div id="active" hidden>
+        <div class="active-head"><b id="active-name"></b><button class="info" id="active-info">i</button></div>
+        <div id="legend"></div>
+        <label class="opacity">Opacity <input id="opacity" type="range" min="0" max="100" value="80"> <output id="opacity-out">80%</output></label>
+      </div>
+      <div id="raster-groups"></div>
+      <h3>Terrain</h3>
+      <div class="row"><label><input type="checkbox" id="toggle-hillshade" checked>Terrain hillshade</label><button class="info" data-info="hillshade">i</button></div>
+    </details>
+  </main>
+
+  <dialog id="info-dialog">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <h3 id="info-title"></h3>
+    <div id="info-body"></div>
+  </dialog>
 
   <script type="module" src="app.js"></script>
 </body>
