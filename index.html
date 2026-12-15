@@ -13,54 +13,72 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Left panel: the community guide, in reading order (what, layers, places, how to read). -->
-  <aside id="panel" aria-label="Map guide">
-    <header>
-      <div class="brand"><img src="icon.svg" alt="" width="40" height="40"><p class="kicker">Alhambra Creek Watershed · Martinez, CA</p></div>
-      <h1>Healthy Watershed, Healthy Martinez</h1>
+  <!-- Title bar: the story first. Full width, brand meadow colour, so the page reads like a poster header. -->
+  <header id="masthead">
+    <div class="title">
+      <img src="icon.svg" alt="" width="56" height="56">
+      <div>
+        <p class="kicker">Alhambra Creek Watershed · Martinez, California</p>
+        <h1>Healthy Watershed, Healthy Martinez</h1>
+      </div>
+    </div>
+    <div class="about">
       <p class="subtitle">Multi-criteria prioritization of flood hazard and geomorphic process indicators to guide nature-based solutions</p>
       <p>From the Briones hills to downtown Martinez, every drop of rain here ends up in Alhambra Creek. Explore where it floods, where to look first, and places you can visit.</p>
-      <ul class="facts">
-        <li><b>42.8 km²</b> drainage area</li>
-        <li><b>215 ha</b> in the FEMA 1% annual-chance flood zone</li>
-        <li><b>12.5%</b> impervious or gravel cover</li>
-      </ul>
-    </header>
+    </div>
+    <ul class="facts">
+      <li><b>42.8 km²</b>drainage area</li>
+      <li><b>215 ha</b>in the 1% flood zone</li>
+      <li><b>12.5%</b>impervious cover</li>
+    </ul>
+  </header>
 
-    <section>
-      <h2>Reference layers</h2>
-      <!-- data-field: the checkbox controls a "colour field" (only one shows at a time, see app.js). -->
-      <div class="row"><label><input type="checkbox" id="toggle-stops" checked>
-        <span class="sw sw-stop"></span>Sites of interest (AOI 1–13)</label><button class="info" data-info="stops">i</button></div>
-      <div class="row"><label><input type="checkbox" id="toggle-creeks" checked>
-        <span class="sw sw-creek"></span>Stream network (DEM-derived)</label><button class="info" data-info="creeks">i</button></div>
-      <div class="row"><label><input type="checkbox" data-field="flood" checked>
-        <span class="sw sw-flood"></span>FEMA Special Flood Hazard Area</label><button class="info" data-info="flood">i</button></div>
-      <div class="row"><label><input type="checkbox" data-field="priority">
-        <span class="sw sw-priority"></span>Composite Priority Score (classes)</label><button class="info" data-info="priority">i</button></div>
-      <p class="small">Filled markers: public access. Hollow: private land, ask first. Flood zone: dark 1%, light 0.2% annual chance.</p>
-    </section>
+  <div id="stage">
+    <main id="map" aria-label="Map of the Alhambra Creek watershed"></main>
 
-    <section>
-      <h2>Places to visit</h2>
-      <ol id="stop-list"></ol>
-    </section>
+    <!-- Guide: floating card on the left. Reading order: layers, survey, places, colour key. -->
+    <aside id="panel" aria-label="Map guide">
+      <section>
+        <h2>Reference layers</h2>
+        <!-- data-field: the checkbox controls a "colour field" (only one shows at a time, see app.js). -->
+        <div class="row"><label><input type="checkbox" id="toggle-stops" checked>
+          <span class="sw sw-stop"></span>Sites of interest (AOI 1–13)</label><button class="info" data-info="stops">i</button></div>
+        <div class="row"><label><input type="checkbox" id="toggle-creeks" checked>
+          <span class="sw sw-creek"></span>Stream network (DEM-derived)</label><button class="info" data-info="creeks">i</button></div>
+        <div class="row"><label><input type="checkbox" data-field="flood">
+          <span class="sw sw-flood"></span>FEMA Special Flood Hazard Area</label><button class="info" data-info="flood">i</button></div>
+        <div class="row"><label><input type="checkbox" data-field="priority">
+          <span class="sw sw-priority"></span>Composite Priority Score (classes)</label><button class="info" data-info="priority">i</button></div>
+        <p class="small">Filled markers: public access. Hollow: private land, ask first.</p>
+      </section>
 
-    <section class="key">
-      <h2>How to read the priority colours</h2>
-      <p><span class="dot red"></span><b>Red</b> highest priority: plan a visit and photos.</p>
-      <p><span class="dot orange"></span><b>Orange</b> worth a visit.</p>
-      <p><span class="dot green"></span><b>Green</b> lower priority right now: note it if passing.</p>
-      <p class="small safe">Stay out of the creek in high flow, go in pairs, and ask before entering private land.</p>
-    </section>
+      <section class="survey">
+        <h2>Field data collection</h2>
+        <p>Visited a site? Log flood signs, bank erosion, shade and culverts. Use the AOI number as the Site ID.</p>
+        <a class="survey-btn" target="_blank" rel="noopener">Open the data collection survey ↗</a>
+      </section>
 
-    <footer>A Thriving Earth Exchange community project. Data: FEMA, California Geological Survey, USDA NRCS, USGS, project analysis.</footer>
-  </aside>
+      <!-- Collapsible list: closed by default so the card stays short; opens with a slide-down. -->
+      <section class="places">
+        <button class="collapse" id="places-toggle" aria-expanded="false" aria-controls="places-body">
+          <h2>Places to visit</h2><span class="count">13</span><span class="chev" aria-hidden="true"></span>
+        </button>
+        <div id="places-body" class="collapsible"><ol id="stop-list"></ol></div>
+      </section>
 
-  <button id="panel-toggle" aria-controls="panel" aria-expanded="true">Guide</button>
+      <section class="key">
+        <h2>Priority colours</h2>
+        <p><span class="dot red"></span><b>Red</b> highest priority: plan a visit and photos.</p>
+        <p><span class="dot orange"></span><b>Orange</b> worth a visit.</p>
+        <p><span class="dot green"></span><b>Green</b> lower priority: note it if passing.</p>
+        <p class="small safe">Stay out of the creek in high flow, go in pairs, and ask before entering private land.</p>
+      </section>
 
-  <main id="map" aria-label="Map of the Alhambra Creek watershed">
-    <!-- Right panel: the analysis rasters and terrain. Collapsible card floating over the map. -->
+      <footer>A Thriving Earth Exchange community project. Data: FEMA, California Geological Survey, USDA NRCS, USGS, project analysis.</footer>
+    </aside>
+    <button id="panel-toggle" aria-controls="panel" aria-expanded="true">Guide</button>
+
+    <!-- Map layers: floating card on the right with the analysis rasters and terrain. -->
     <details id="layers" open>
       <summary>Map layers</summary>
       <div id="active" hidden>
@@ -72,7 +90,7 @@
       <h3>Terrain</h3>
       <div class="row"><label><input type="checkbox" id="toggle-hillshade" checked>Terrain hillshade</label><button class="info" data-info="hillshade">i</button></div>
     </details>
-  </main>
+  </div>
 
   <dialog id="info-dialog">
     <form method="dialog"><button class="close" aria-label="Close">×</button></form>

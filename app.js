@@ -23,13 +23,15 @@ const DEM = MAPTILER_KEY
 
 const C = { ink: '#1d2a33', water: '#1f6fb2', flood100: '#1f6fb2', flood500: '#4f9bd9' };
 const PROJECT_URL = 'https://thrivingearthexchange.org/project/martinez-ca/';
+const SURVEY_URL = 'https://survey123.arcgis.com/share/5100e6107e1a429aae827a84fad75c22';
+const DEFAULT_FIELD = 'priority_score'; // first view: the composite priority index
 
 const map = new maplibregl.Map({
   container: 'map',
   style: BASEMAP,
   bounds: [[-122.1956, 37.9366], [-122.1008, 38.0285]],
-  // Leave room on the right for the Map layers card on wide screens.
-  fitBoundsOptions: { padding: innerWidth > 720 ? { top: 30, bottom: 30, left: 30, right: 320 } : 30 },
+  // Leave room for the two floating cards (guide left, Map layers right) on wide screens.
+  fitBoundsOptions: { padding: innerWidth > 720 ? { top: 20, bottom: 20, left: 340, right: 320 } : 20 },
   minZoom: 10,                       // below this the watershed is a speck
   maxZoom: 17,                       // data is 10 m resolution; deeper zoom adds nothing
   maxBounds: [[-122.40, 37.82], [-121.90, 38.15]], // keep people near the creek
@@ -37,10 +39,11 @@ const map = new maplibregl.Map({
   hash: true,                        // URL keeps the view, so a link opens the same spot
   attributionControl: { compact: true, customAttribution: 'FEMA NFHL · CGS · USDA NRCS · Thriving Earth Exchange' },
 });
+// Map controls sit top-left, just right of the guide card (offset in style.css).
 map.addControl(new maplibregl.NavigationControl(), 'top-left');
 map.addControl(new maplibregl.GeolocateControl({ trackUserLocation: true }), 'top-left'); // "where am I?" in the field
 map.addControl(new maplibregl.TerrainControl({ source: 'dem-3d', exaggeration: 1.5 }), 'top-left'); // 3D on/off (SDK control)
-map.addControl(new maplibregl.ScaleControl({ unit: 'imperial' }), 'bottom-left'); // US audience: feet / miles
+map.addControl(new maplibregl.ScaleControl({ unit: 'imperial' }), 'bottom-right'); // US audience: feet / miles
 
 // A custom control is just an object with onAdd/onRemove that returns a DOM element.
 map.addControl({
@@ -147,6 +150,8 @@ map.on('load', async () => {
   });
   map.on('mouseenter', 'flood-fill', () => { map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', 'flood-fill', () => { map.getCanvas().style.cursor = ''; });
+
+  setField(DEFAULT_FIELD); // layers now exist, so show the default colour field
 });
 
 // ---------------------------------------------------------------------------
@@ -156,20 +161,24 @@ map.on('load', async () => {
 // ---------------------------------------------------------------------------
 const stops = (await (await fetch('data/stops.geojson')).json()).features;
 let activeMarker;
-for (const f of stops) {
+for (const [i, f] of stops.entries()) {
   const p = f.properties;
-  const el = Object.assign(document.createElement('div'), { className: `marker${p.public ? '' : ' private'}`, textContent: p.n });
+  // Outer div is positioned by MapLibre; the inner .pin carries the look and the drop-in animation.
+  const el = Object.assign(document.createElement('div'), { className: `marker${p.public ? '' : ' private'}` });
+  el.innerHTML = `<span class="pin" style="--i:${i}">${p.n}</span>`;
   el.setAttribute('aria-label', p.name);
-  const popup = track(new maplibregl.Popup({ offset: 16, maxWidth: '280px' }).setHTML(`
+  const popup = track(new maplibregl.Popup({ offset: 16, maxWidth: '280px', focusAfterOpen: false }).setHTML(`
     <h3>${p.n}. ${p.name}</h3><p>${p.about}</p>
     <dl><dt>Flood zone</dt><dd>${p.fema}</dd><dt>Channel type</dt><dd>${p.channel}</dd><dt>Land</dt><dd>${p.owner}</dd></dl>
-    <p><b>Getting there:</b> ${p.access}</p>`));
+    <p><b>Getting there:</b> ${p.access}</p>
+    <a class="survey-link" href="${SURVEY_URL}" target="_blank" rel="noopener">Record what you see (AOI ${p.n}) ↗</a>`));
   popup.on('open', () => { activeMarker?.classList.remove('active'); el.classList.add('active'); activeMarker = el; });
   popup.on('close', () => el.classList.remove('active'));
   const marker = new maplibregl.Marker({ element: el }).setLngLat(f.geometry.coordinates).setPopup(popup).addTo(map);
 
   // Matching button in the panel: fly there, then open the same popup.
   const li = document.createElement('li');
+  li.style.setProperty('--i', i); // stagger for the slide-down animation
   li.innerHTML = `<button><span class="num${p.public ? '' : ' private'}">${p.n}</span>
     <span>${p.name}<span class="where">${p.owner}</span></span></button>`;
   li.querySelector('button').addEventListener('click', () => {
@@ -188,7 +197,7 @@ for (const f of stops) {
 // ---------------------------------------------------------------------------
 const show = (ids, on) => ids.forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
 const FIELD_LAYERS = { flood: ['flood-fill', 'flood-edge'], priority: ['priority'] };
-let field = 'flood';
+let field = null;
 
 function setField(next) {
   field = next;
@@ -228,6 +237,7 @@ document.getElementById('opacity').addEventListener('input', (e) => {
   document.getElementById('opacity-out').textContent = `${e.target.value}%`;
 });
 
+document.querySelectorAll('.survey-btn').forEach((a) => { a.href = SURVEY_URL; });
 document.getElementById('toggle-stops').addEventListener('change', (e) => document.body.classList.toggle('hide-stops', !e.target.checked));
 document.getElementById('toggle-creeks').addEventListener('change', (e) => show(['creek-casing', 'creek-line'], e.target.checked));
 document.getElementById('toggle-hillshade').addEventListener('change', (e) => show(['hillshade'], e.target.checked));
@@ -245,9 +255,15 @@ dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(
 
 if (matchMedia('(max-width: 720px)').matches) document.getElementById('layers').open = false; // phones: start collapsed
 
-const toggle = document.getElementById('panel-toggle');
+// Places list: collapsed by default; the CSS animates the open/close (grid rows 0fr -> 1fr).
+const placesBtn = document.getElementById('places-toggle');
+placesBtn.addEventListener('click', () => {
+  const open = document.getElementById('places-body').classList.toggle('open');
+  placesBtn.setAttribute('aria-expanded', String(open));
+});
+
+const toggle = document.getElementById('panel-toggle'); // phones: show / hide the guide sheet
 toggle.addEventListener('click', () => {
   const closed = document.body.classList.toggle('panel-closed');
   toggle.setAttribute('aria-expanded', String(!closed));
-  map.resize(); // the map container changed size; tell MapLibre to redraw
 });

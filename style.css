@@ -11,43 +11,76 @@
   --red:    #b94a42;   /* field key: highest priority */
   --water:  #1f6fb2;   /* creeks: semantic water blue */
   --flood:  #4f9bd9;
-  --panel-w: 340px;
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  display: flex;
+  display: flex; flex-direction: column;   /* title bar on top, map stage fills the rest */
   font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--ink);
 }
-
-/* ---------- Panel ---------- */
-#panel {
-  width: var(--panel-w);
-  flex: none;
-  overflow-y: auto;
-  background: var(--cream);
-  border-right: 1px solid #d2d19a;
-  z-index: 2;
-}
-#panel header { background: var(--meadow); padding: 18px 20px 14px; }
-.brand { display: flex; align-items: center; gap: 10px; }
-.brand img { border-radius: 9px; }
-.kicker { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 h1, h2 { font-family: Archivo, system-ui, sans-serif; font-stretch: 70%; font-weight: 800; }
-h1 { margin: 4px 0 8px; font-size: 30px; line-height: 1.02; }
-h2 { margin: 0 0 8px; font-size: 19px; }
-header p { margin: 0 0 10px; }
-header .subtitle { font-size: 14px; font-style: italic; line-height: 1.35; color: #2f3c35; border-left: 3px solid var(--green); padding-left: 8px; }
-.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 14px; }
-.facts b { font-size: 16px; }
 
-section { padding: 16px 20px; border-bottom: 1px solid #e6e5c4; }
+/* ---------- Title bar ---------- */
+#masthead {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: center;
+  padding: 14px 24px; background: var(--meadow); border-bottom: 3px solid var(--ink); z-index: 3;
+}
+.title { display: flex; align-items: center; gap: 14px; }
+.title img { border-radius: 12px; }
+.kicker { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-size: 38px; line-height: 1; }
+.about p { margin: 0; font-size: 14px; max-width: 62ch; }
+.about .subtitle { margin-bottom: 4px; font-size: 15px; font-style: italic; color: #2f3c35; border-left: 3px solid var(--green); padding-left: 8px; }
+.facts { list-style: none; margin: 0; padding: 0; display: flex; gap: 18px; }
+.facts li { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); line-height: 1.2; }
+.facts b { font: 800 26px/1 Archivo, system-ui, sans-serif; font-stretch: 75%; color: var(--ink); }
+
+/* ---------- Map stage: map fills it, cards float above ---------- */
+#stage { position: relative; flex: 1; min-height: 0; }
+#map { position: absolute; inset: 0; }
+
+/* Guide card: floating, rounded, translucent cream so the map still reads at its edge. */
+#panel {
+  position: absolute; top: 14px; left: 14px; z-index: 2; width: 320px; max-height: calc(100% - 28px);
+  overflow-y: auto; border-radius: 12px;
+  background: rgba(251, 251, 234, .96); box-shadow: 0 4px 18px rgba(29, 42, 51, .22);
+  animation: slide-in .5s ease-out both;
+}
+h2 { margin: 0 0 8px; font-size: 19px; }
+section { padding: 14px 18px; border-bottom: 1px solid #e6e5c4; }
 small, .small { color: var(--muted); font-size: 12.5px; }
 .small { margin: 8px 0 0; }
 .safe { font-weight: 600; color: var(--ink); }
-footer { padding: 14px 20px 24px; font-size: 12px; color: var(--muted); }
+footer { padding: 12px 18px 16px; font-size: 12px; color: var(--muted); }
+
+/* Collapsible "Places to visit": grid rows animate 0fr -> 1fr, a height animation without measuring. */
+.collapse {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none;
+  color: inherit; cursor: pointer; text-align: left;
+}
+.collapse h2 { margin: 0; flex: 1; }
+.count { padding: 1px 8px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; }
+.chev { width: 10px; height: 10px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); transition: transform .3s; margin: -4px 4px 0; }
+.collapse[aria-expanded="true"] .chev { transform: rotate(225deg); margin-top: 4px; }
+.collapsible { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+.collapsible > * { overflow: hidden; }
+.collapsible.open { grid-template-rows: 1fr; }
+/* Each place slides down in turn (staggered by --i, set in app.js). */
+.collapsible li { opacity: 0; transform: translateY(-8px); }
+.collapsible.open li { animation: drop-in .3s ease-out forwards; animation-delay: calc(var(--i) * 35ms); }
+.collapsible ol { padding-top: 8px; }
+
+@keyframes drop-in { to { opacity: 1; transform: none; } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(-20px); } }
+@keyframes pin-drop {   /* markers fall onto the map and bounce once */
+  0%   { opacity: 0; transform: translateY(-40px); }
+  60%  { opacity: 1; transform: translateY(3px); }
+  80%  { transform: translateY(-2px); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .collapsible li { opacity: 1; transform: none; } }
 
 /* Layer rows: checkbox + swatch (the toggle doubles as the legend) + (i) button. */
 .row { display: flex; align-items: center; gap: 6px; }
@@ -76,17 +109,29 @@ footer { padding: 14px 20px 24px; font-size: 12px; color: var(--muted); }
 #stop-list button:hover, #stop-list button:focus-visible { background: #efeec4; outline: none; }
 #stop-list .where { display: block; font-size: 12.5px; color: var(--muted); }
 
-/* ---------- Markers (HTML elements, drawn above the WebGL canvas) ---------- */
-.marker, #stop-list .num {
+/* Survey call to action: the one filled button in the panel, in the brand green. */
+.survey p { margin: 0 0 10px; font-size: 14px; }
+.survey-btn {
+  display: block; padding: 10px 14px; border-radius: 8px; text-align: center;
+  background: var(--green); color: #fff; font-weight: 700; text-decoration: none;
+}
+.survey-btn:hover { background: var(--ink); }
+.survey-link { display: inline-block; margin-top: 6px; font-weight: 700; color: var(--green); }
+
+/* ---------- Markers (HTML elements, drawn above the WebGL canvas) ----------
+   MapLibre positions the outer .marker with a CSS transform, so all styling and
+   animation goes on the inner .pin; animating the outer one would fight the map. */
+.pin, #stop-list .num {
   display: grid; place-items: center; flex: none;
   width: 26px; height: 26px; border-radius: 50%;
   font: 700 12px/1 system-ui, sans-serif; color: #fff;
-  background: var(--ink);           /* dark ink: the strongest contrast on the map, so stops read first */
+  background: var(--ink);           /* dark ink: the strongest contrast on the map, so sites read first */
   border: 2px solid #fff;           /* white ring separates the marker from any layer below */
 }
-.marker { box-shadow: 0 1px 4px rgba(0,0,0,.35); cursor: pointer; transition: transform .15s; }
-.marker:hover, .marker.active { transform: scale(1.25); box-shadow: 0 0 0 4px var(--meadow); } /* brand-yellow halo: "you are here", without borrowing a data colour */
-.marker.private, #stop-list .num.private { background: #fff; color: var(--ink); border-color: var(--ink); }
+.pin { box-shadow: 0 1px 4px rgba(0,0,0,.35); cursor: pointer; transition: transform .15s, box-shadow .15s;
+  animation: pin-drop .6s ease-out both; animation-delay: calc(var(--i) * 70ms + .3s); }
+.marker:hover .pin, .marker.active .pin { transform: scale(1.25); box-shadow: 0 0 0 4px var(--meadow); } /* brand-yellow halo: "you are here" */
+.marker.private .pin, #stop-list .num.private { background: #fff; color: var(--ink); border-color: var(--ink); }
 /* Filled = public access, hollow = private land, ask first. Shape not hue: every hue on
    this map already means something (blue water, green/orange/red priority). */
 body.hide-stops .marker { display: none; }
@@ -95,8 +140,7 @@ body.hide-stops .marker { display: none; }
 .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .dot.red { background: var(--red); } .dot.orange { background: var(--orange); } .dot.green { background: var(--green); }
 
-/* ---------- Map + popups ---------- */
-#map { flex: 1; }
+/* ---------- Popups ---------- */
 .maplibregl-popup-content { padding: 12px 14px; border-radius: 8px; font: 14px/1.4 system-ui, sans-serif; color: var(--ink); max-width: 270px; }
 .maplibregl-popup-content h3 { margin: 0 0 4px; font: 800 18px/1.1 Archivo, system-ui, sans-serif; font-stretch: 75%; }
 .maplibregl-popup-content p { margin: 4px 0; }
@@ -105,9 +149,8 @@ body.hide-stops .marker { display: none; }
 .maplibregl-popup-content dd { margin: 0; }
 
 /* ---------- Right panel: "Map layers" card floating over the map ---------- */
-#map { position: relative; }
 #layers {
-  position: absolute; top: 10px; right: 10px; z-index: 2; width: 300px; max-height: calc(100% - 60px); overflow-y: auto;
+  position: absolute; top: 14px; right: 14px; z-index: 2; width: 300px; max-height: calc(100% - 120px); /* stop above the project link + attribution */ overflow-y: auto;
   padding: 10px 14px; border-radius: 10px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.18); font-size: 14px;
 }
 #layers summary { cursor: pointer; font-weight: 700; font-size: 15px; }
@@ -150,14 +193,22 @@ body.hide-stops .marker { display: none; }
 
 #panel-toggle { display: none; }
 
-/* ---------- Small screens: panel becomes a bottom sheet ---------- */
+/* Built-in controls: top-left corner, shifted clear of the floating guide card. */
+.maplibregl-ctrl-top-left { left: 340px; top: 4px; }
+
+/* ---------- Medium screens: drop the description from the title bar ---------- */
+@media (max-width: 1100px) { .about { display: none; } #masthead { grid-template-columns: 1fr auto; } }
+
+/* ---------- Small screens: compact title, guide becomes a bottom sheet ---------- */
 @media (max-width: 720px) {
-  body { flex-direction: column-reverse; }
-  #panel { width: 100%; height: 45vh; border-right: 0; border-top: 1px solid #d2d19a; }
+  #masthead { grid-template-columns: 1fr; padding: 10px 14px; gap: 6px; }
+  h1 { font-size: 24px; } .title img { width: 36px; height: 36px; } .facts { display: none; }
+  #panel { top: auto; bottom: 0; left: 0; width: 100%; max-height: 45%; border-radius: 12px 12px 0 0; }
   body.panel-closed #panel { display: none; }
-  #layers { width: auto; left: 140px; }
+  #layers { width: auto; left: 110px; top: 10px; right: 10px; }
+  .maplibregl-ctrl-top-left { left: 0; top: 50px; }
   #panel-toggle {
-    display: block; position: absolute; top: 10px; left: 56px; z-index: 3;
+    display: block; position: absolute; top: 10px; left: 10px; z-index: 3;
     padding: 6px 12px; border: 0; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 600;
   }
 }
